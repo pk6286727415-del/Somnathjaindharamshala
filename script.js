@@ -24,10 +24,9 @@ const curtain=one('#curtain'),replay=c=>{curtain.className='';curtain.style.anim
 const mains=$('main'),mark=n=>$('nav a').forEach(a=>a.classList.toggle('on',[`${n}.html`,`#${n}`].includes(a.getAttribute('href'))));
 if(mains.length>1){ // preview: saare pages ek file mein
 const show=()=>{const n=mains.some(m=>'#'+m.dataset.p==location.hash)?location.hash.slice(1):'index';mains.forEach(m=>m.hidden=m.dataset.p!=n);nav.classList.remove('open');mark(n);scrollTo({top:0,behavior:'instant'});scroll()};
-addEventListener('hashchange',()=>{replay('');show()});show()}
+addEventListener('hashchange',()=>{show()});show()}
 else{mark(mains[0].dataset.p);scroll();
-$('a[href$=".html"]').forEach(a=>a.onclick=e=>{if(calm||e.ctrlKey||e.metaKey)return;e.preventDefault();replay('close');setTimeout(()=>location.href=a.getAttribute('href'),230)});
-addEventListener('pageshow',e=>e.persisted&&replay(''))}})();
+}})();
 document.querySelectorAll('.call').forEach(a=>a.href='tel:'+window.PHONE);
 document.querySelectorAll('.qf').forEach(f=>f.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=`https://wa.me/${window.WHATSAPP}?text=`+encodeURIComponent('Jai Jinendra, please check availability\n'+[...new FormData(f)].map(x=>x.join(': ')).join('\n'));a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()});
 document.querySelectorAll('.th').forEach(t=>t.onclick=()=>t.closest('.rd').querySelector('.big1 img').src=t.firstChild.src);

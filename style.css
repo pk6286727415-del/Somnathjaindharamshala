@@ -123,3 +123,5 @@ section:not(.hero){padding:56px 5vw}.words{padding:10vh 7vw}.hs{height:260vh}.sl
 .hero .foot p{font-family:'Instrument Serif',serif;font-size:max(21px,calc(var(--u)*2.2));line-height:1.2}}
 @media(min-width:861px){.hero .tw{left:calc(50% - var(--u)*71.45);width:calc(var(--u)*142.90)}.hero .temple{-webkit-mask-image:none;mask-image:none}}
 .float2{animation:pulse2 2s infinite}@keyframes pulse2{0%{box-shadow:0 0 0 0 #12463d99}100%{box-shadow:0 0 0 16px transparent}}
+#curtain{animation:intro .6s cubic-bezier(.7,0,.2,1) both}
+#curtain[hidden]{display:none}
