@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin Panel</title>
+<style>body{margin:0;font:14px sans-serif;display:flex;flex-direction:column;height:100vh}div{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#5b1f1f}button,select,input{padding:7px}iframe,textarea{flex:1;border:0;width:100%}</style>
+<div><select id="sel"></select><button id="save">Updated website download</button><button id="code">Code mode</button><button id="link">Link badlein</button><button id="rep">Sab pages me text/number/email badlein</button><button id="num">WhatsApp/Call number</button><button id="reset">Original wapas</button><a href="/" target="_blank"><button>Website dekhein</button></a></div>
+<iframe id="view"></iframe><textarea id="src" hidden></textarea><input type="file" id="pick" accept="image/*" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let html='',target,a,codeMode=false;
+const FILES=["about.html", "contact.html", "gallery.html", "index.html", "room-double.html", "room-three.html", "room-two.html", "stay.html", "style.css", "config.js", "sitemap.xml", "robots.txt"],ASSETS=[".htaccess", "about.html", "config.js", "contact.html", "editor.html", "gallery.html", "img/double-bath.webp", "img/double-bed.webp", "img/double.webp", "img/three-bath.webp", "img/three-bed.webp", "img/three.webp", "img/temple.webp", "img/two-bath.webp", "img/two-bed.webp", "img/two.webp", "index.html", "robots.txt", "room-double.html", "room-three.html", "room-two.html", "script.js", "sitemap.xml", "stay.html", "style.css"],cache={};
+const get=async f=>cache[f]??(cache[f]=await(await fetch(f,{cache:'no-store'})).text());
+const isPage=()=>sel.value.endsWith('.html');
+let shown;const keep=()=>{if(shown)cache[shown]=current()};
+async function load(){html=await get(sel.value);shown=sel.value;codeMode=!isPage();show()}
+function show(){view.hidden=codeMode;src.hidden=!codeMode;code.textContent=codeMode?'Visual mode':'Code mode';
+ if(codeMode){src.value=html;return}
+ const d=new DOMParser().parseFromString(html,'text/html');
+ d.querySelectorAll('script:not([type])').forEach(s=>s.type='text/off');
+ d.head.insertAdjacentHTML('afterbegin','<base href="/" data-adm>');
+ view.srcdoc='<!doctype html>'+d.documentElement.outerHTML}
+view.onload=()=>{const d=view.contentDocument;d.designMode='on';a=null;
+ d.addEventListener('click',e=>{e.preventDefault();a=e.target.closest('a');if(e.target.tagName==='IMG'){target=e.target;pick.click()}},true)};
+function current(){if(codeMode)return src.value;
+ const c=view.contentDocument.documentElement.cloneNode(true);
+ c.querySelectorAll('[data-adm]').forEach(x=>x.remove());
+ c.querySelectorAll('script[type="text/off"]').forEach(s=>s.removeAttribute('type'));
+ return '<!doctype html>\n'+c.outerHTML}
+pick.onchange=()=>{const f=pick.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{target.setAttribute('src',r.result);pick.value=''};r.readAsDataURL(f)};
+save.onclick=async()=>{keep();const z=new JSZip();for(const f of ASSETS)z.file(f,cache[f]??await(await fetch(f)).blob());
+ const l=document.createElement('a');l.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));l.download='website-updated.zip';l.click()};
+code.onclick=()=>{if(!isPage())return;html=current();codeMode=!codeMode;show()};
+link.onclick=()=>{if(!a)return alert('Pehle kisi link par click karein');const v=prompt('Naya link',a.getAttribute('href'));if(v!==null)a.setAttribute('href',v)};
+rep.onclick=async()=>{const from=prompt('Purana text (jaisa likha hai)');if(!from)return;const to=prompt('Naya text');if(to===null)return;keep();let n=0;
+ for(const f of FILES){const p=(await get(f)).split(from);n+=p.length-1;cache[f]=p.join(to)}alert(n+' jagah badla');load()};
+num.onclick=()=>{const w=prompt('WhatsApp number (91 + 10 digit)'),p=w&&prompt('Call number (+91...)');if(!p)return;keep();
+ cache['config.js']='window.WHATSAPP='+JSON.stringify(w)+';\nwindow.PHONE='+JSON.stringify(p)+';\n';load();alert('Number badal gaya')};
+reset.onclick=()=>{delete cache[sel.value];load()};
+sel.onchange=()=>{keep();load()};
+FILES.forEach(f=>sel.add(new Option(f)));sel.value='index.html';load();
+</script>
